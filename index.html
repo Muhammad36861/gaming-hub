@@ -1,346 +1,292 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+    <meta name="google-site-verification" content="rOGvauswNr5SlT2OdHqVqValiPTtH3WxEsM18TaaQUU" />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Retroverse Arcade</title>
-    <!-- Tailwind CSS for styling -->
+    <title>Pakola AI</title>
+    <!-- Use Tailwind CSS for modern styling -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Font for a retro feel -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bungee+Spice&family=Orbitron:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
     <style>
+        /* Custom styles for the chatbot UI */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+
         body {
-            background-color: #1a202c; /* Dark background */
-            color: #e2e8f0; /* Light text */
-            font-family: 'Orbitron', sans-serif;
+            font-family: 'Inter', sans-serif;
         }
 
-        .game-card {
-            transition: transform 0.2s, box-shadow 0.2s;
-            border-radius: 12px;
-            overflow: hidden;
-            background-color: #2d3748;
+        /* Keyframe animations for a smooth feel */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
-        .game-card:hover {
-            transform: translateY(-5px) scale(1.05);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+        .animate-fade-in-up {
+            animation: fadeIn 0.5s ease-out;
         }
 
-        .header-glow {
-            text-shadow: 0 0 5px #ff00ff, 0 0 10px #ff00ff, 0 0 15px #ff00ff;
+        /* Bounce animations for the loading indicator */
+        .animate-bounce {
+            animation: bounce 1s infinite;
         }
 
-        #game-container {
-            display: none; /* Initially hidden */
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-        
-        #tic-tac-toe-board {
-            display: grid;
-            grid-template-columns: repeat(3, 100px);
-            grid-template-rows: repeat(3, 100px);
-            gap: 5px;
-            background-color: #4a5568;
-            padding: 5px;
-        }
-        
-        .cell {
-            width: 100px;
-            height: 100px;
-            background-color: #2d3748;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 4rem;
-            font-family: 'Press Start 2P', cursive;
-            cursor: pointer;
-            transition: background-color 0.2s;
-            color: #cbd5e0;
-        }
-        
-        .cell:hover {
-            background-color: #4a5568;
+        .animate-bounce2 {
+            animation: bounce 1s infinite 0.2s;
         }
 
-        .back-button {
-            transition: transform 0.2s;
+        .animate-bounce3 {
+            animation: bounce 1s infinite 0.4s;
         }
-        
-        .back-button:hover {
-            transform: scale(1.1);
+
+        /* Style for the info box to be easily visible */
+        .info-box {
+            background-color: #e0f2fe; /* Light blue */
+            border-left: 4px solid #0284c7; /* Darker blue border */
+            color: #0c4a6e;
         }
     </style>
 </head>
-<body class="p-8 md:p-12">
 
-    <!-- Header Section -->
-    <header class="text-center mb-12">
-        <h1 class="text-5xl md:text-7xl font-bold header-glow" style="font-family: 'Bungee Spice', cursive;">Retroverse Arcade</h1>
-        <p class="mt-4 text-xl md:text-2xl font-light">Choose your adventure from over 50 games!</p>
-    </header>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div class="flex flex-col w-full max-w-2xl h-[90vh] bg-white rounded-xl shadow-lg overflow-hidden">
+        <!-- Chatbot Header -->
+        <header class="bg-indigo-600 text-white p-4 flex items-center shadow-md">
+            <!-- Chatbot avatar as an inline SVG -->
+            <svg class="w-10 h-10 mr-4 text-white" fill="currentColor" viewBox="0 0 20 20"
+                xmlns="http://www.w3.org/2000/svg">
+                <path fill-rule="evenodd"
+                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 11-2 0v2H7a1 1 110 2h2v2a1 1 110 2h2a1 1 110-2v-2h2a1 1 110-2h-2V6z"
+                    clip-rule="evenodd"></path>
+            </svg>
+            <div>
+                <h1 class="text-xl font-semibold">Pakola AI</h1>
+                <p class="text-sm text-indigo-200">Online and ready to help</p>
+            </div>
+        </header>
 
-    <!-- Game List Section -->
-    <main id="game-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-        <!-- Game cards will be dynamically inserted here by JavaScript -->
-    </main>
-
-    <!-- Game Container Section (Initially hidden) -->
-    <div id="game-container" class="w-full h-screen">
-        <button onclick="showGameList()" class="back-button px-6 py-2 mb-8 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-lg shadow-lg">
-            ← Back to Games
-        </button>
-        <h2 id="game-title" class="text-4xl md:text-5xl font-bold mb-8 text-center" style="font-family: 'Bungee Spice', cursive;"></h2>
-        <div id="game-content" class="w-full md:w-3/4 lg:w-1/2 p-4 md:p-8 bg-gray-800 rounded-xl shadow-2xl flex justify-center items-center">
-            <!-- Game content will be rendered here -->
+        <!-- API Key Info and Input -->
+        <div class="p-4 bg-gray-50 info-box">
+            <p class="text-sm">
+                If the chatbot is not working, you can manually enter your own Gemini API key below.
+                You can get one for free from <a href="https://aistudio.google.com/app/apikey" target="_blank"
+                    class="underline font-bold text-indigo-700">Google AI Studio</a>.
+            </p>
+            <div class="mt-2 flex gap-2">
+                <input type="text" id="manual-api-key" placeholder="Paste your API key here..."
+                    class="flex-1 border-2 border-gray-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-indigo-500 transition-colors">
+                <button id="save-key-button"
+                    class="bg-indigo-600 text-white rounded-full p-2 text-sm px-4 hover:bg-indigo-700 transition-colors">
+                    Save Key
+                </button>
+            </div>
         </div>
-        <div id="game-message" class="mt-4 text-center text-red-400 font-bold text-xl"></div>
+
+        <!-- Chat History -->
+        <main id="chat-history" class="flex-1 p-4 overflow-y-auto space-y-4">
+            <!-- Initial bot message -->
+            <div class="flex items-start space-x-3">
+                <img src="https://placehold.co/40x40/6366F1/FFFFFF?text=P" alt="Bot Avatar"
+                    class="rounded-full flex-shrink-0">
+                <div
+                    class="bg-gray-200 text-gray-800 rounded-lg p-3 max-w-xs md:max-w-md shadow-sm animate-fade-in-up">
+                    <p class="font-bold">Hello!</p>
+                    <p>I'm a friendly chatbot, and I'm ready to answer your questions. How can I help you today?</p>
+                </div>
+            </div>
+            <!-- Messages will be added here dynamically -->
+        </main>
+
+        <!-- Loading indicator -->
+        <div id="loading-indicator" class="p-4 text-center text-gray-500 hidden">
+            <div class="flex items-center justify-center">
+                <div class="w-4 h-4 rounded-full bg-indigo-500 animate-bounce"></div>
+                <div class="w-4 h-4 rounded-full bg-indigo-500 mx-2 animate-bounce2"></div>
+                <div class="w-4 h-4 rounded-full bg-indigo-500 animate-bounce3"></div>
+            </div>
+            <p class="mt-2 text-sm">Thinking...</p>
+        </div>
+
+        <!-- Chat Input Form -->
+        <form id="chat-form" class="p-4 bg-gray-100 border-t border-gray-200 flex items-center gap-2">
+            <input type="text" id="user-input" placeholder="Ask me anything..."
+                class="flex-1 border-2 border-gray-300 rounded-full px-4 py-2 focus:outline-none focus:border-indigo-500 transition-colors"
+                autocomplete="off">
+            <button type="submit" id="send-button"
+                class="bg-indigo-600 text-white rounded-full p-3 hover:bg-indigo-700 transition-colors shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                <!-- Send icon as an inline SVG -->
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l.608-.246a1 1 0 00.58-1.248L7.693 9.497l4.572-1.923c.31-.132.584-.04.704.256l1.245 3.033a1 1 0 00.803.541h.001c.277 0 .54-.183.649-.44l.608-.246a1 1 0 00.28-1.409l-7-14z">
+                    </path>
+                </svg>
+            </button>
+        </form>
     </div>
 
-    <!-- JavaScript for game logic and interactivity -->
+    <script src =google4099f79ab677e872 (3).html></script>
     <script>
-        // Array of game data. You can add more games here.
-        // The `type` property determines what kind of game to render.
-        const games = [
-            {
-                id: 'tic-tac-toe',
-                title: 'Tic-Tac-Toe',
-                description: 'A classic game of strategy.',
-                icon: 'https://placehold.co/100x100/3182CE/FFFFFF?text=X+O'
-            },
-            {
-                id: 'clicker-game',
-                title: 'Clicker Game',
-                description: 'Click to get points! So simple, so addictive.',
-                icon: 'https://placehold.co/100x100/6B46C1/FFFFFF?text=Click'
-            },
-            // Add more games here to reach 50+. The JavaScript will render a card for each one.
-            { id: 'game-3', title: 'Space Shooter', description: 'Blast your way through asteroids.', icon: 'https://placehold.co/100x100/9F7AEA/FFFFFF?text=S-S' },
-            { id: 'game-4', title: '2048', description: 'Slide tiles and merge numbers.', icon: 'https://placehold.co/100x100/E53E3E/FFFFFF?text=2048' },
-            { id: 'game-5', title: 'Snake', description: 'Eat food and grow your snake.', icon: 'https://placehold.co/100x100/38A169/FFFFFF?text=Snake' },
-            { id: 'game-6', title: 'Breakout', description: 'Break all the bricks with your paddle.', icon: 'https://placehold.co/100x100/D53F8C/FFFFFF?text=Break' },
-            { id: 'game-7', title: 'Hangman', description: 'Guess the word before you run out of tries.', icon: 'https://placehold.co/100x100/4A5568/FFFFFF?text=Hang' },
-            { id: 'game-8', title: 'Pong', description: 'Classic arcade table tennis.', icon: 'https://placehold.co/100x100/B83280/FFFFFF?text=Pong' },
-            { id: 'game-9', title: 'Memory Match', description: 'Find all the matching pairs.', icon: 'https://placehold.co/100x100/805AD5/FFFFFF?text=Match' },
-            { id: 'game-10', title: 'Minesweeper', description: 'Clear a minefield without detonating a bomb.', icon: 'https://placehold.co/100x100/E3A008/FFFFFF?text=Mines' },
-            // Placeholder games to reach 50+
-            // You can replace these with your own game logic.
-            { id: 'game-11', title: 'Flappy Bird', description: 'Navigate the pipes.', icon: 'https://placehold.co/100x100/06B6D4/FFFFFF?text=F-B' },
-            { id: 'game-12', title: 'Doodle Jump', description: 'Jump your way to the top.', icon: 'https://placehold.co/100x100/F6AD55/FFFFFF?text=D-J' },
-            { id: 'game-13', title: 'Tetris', description: 'Arrange the falling blocks.', icon: 'https://placehold.co/100x100/A0AEC0/FFFFFF?text=Tetris' },
-            { id: 'game-14', title: 'Pac-Man', description: 'Eat dots and avoid ghosts.', icon: 'https://placehold.co/100x100/ECC94B/FFFFFF?text=Pac' },
-            { id: 'game-15', title: 'Whack-a-Mole', description: 'Whack the moles as they pop up.', icon: 'https://placehold.co/100x100/38B2AC/FFFFFF?text=Whack' },
-            { id: 'game-16', title: 'Simon Says', description: 'Repeat the pattern.', icon: 'https://placehold.co/100x100/ED8936/FFFFFF?text=Simon' },
-            { id: 'game-17', title: 'Crossy Road', description: 'Cross the road without getting hit.', icon: 'https://placehold.co/100x100/8B5CF6/FFFFFF?text=Crossy' },
-            { id: 'game-18', title: 'Bubble Shooter', description: 'Shoot bubbles to clear the board.', icon: 'https://placehold.co/100x100/B2F5EA/FFFFFF?text=Bubble' },
-            { id: 'game-19', title: 'Solitaire', description: 'Play a classic card game.', icon: 'https://placehold.co/100x100/F6E05E/FFFFFF?text=Cards' },
-            { id: 'game-20', title: 'Blackjack', description: 'Beat the dealer in this card game.', icon: 'https://placehold.co/100x100/C53030/FFFFFF?text=21' },
-            { id: 'game-21', title: 'Chess', description: 'A game of strategy and tactics.', icon: 'https://placehold.co/100x100/2D3748/FFFFFF?text=Chess' },
-            { id: 'game-22', title: 'Checkers', description: 'Hop your way to victory.', icon: 'https://placehold.co/100x100/E2E8F0/1A202C?text=Check' },
-            { id: 'game-23', title: 'Sudoku', description: 'Fill the grid with numbers.', icon: 'https://placehold.co/100x100/63B3ED/FFFFFF?text=Sudoku' },
-            { id: 'game-24', title: 'Word Search', description: 'Find the hidden words.', icon: 'https://placehold.co/100x100/F6AD55/FFFFFF?text=Words' },
-            { id: 'game-25', title: 'Mahjong', description: 'Match the tiles.', icon: 'https://placehold.co/100x100/4299E1/FFFFFF?text=Mahjong' },
-            { id: 'game-26', title: 'Tower Defense', description: 'Defend your tower from enemies.', icon: 'https://placehold.co/100x100/9F7AEA/FFFFFF?text=Tower' },
-            { id: 'game-27', title: 'Pinball', description: 'Keep the ball in play.', icon: 'https://placehold.co/100x100/E3A008/FFFFFF?text=Pinball' },
-            { id: 'game-28', title: 'Space Invaders', description: 'Defend Earth from alien invaders.', icon: 'https://placehold.co/100x100/B83280/FFFFFF?text=Invaders' },
-            { id: 'game-29', title: 'Dino Runner', description: 'Jump over cacti.', icon: 'https://placehold.co/100x100/4A5568/FFFFFF?text=Dino' },
-            { id: 'game-30', title: 'Fruit Ninja', description: 'Slice the fruit without hitting a bomb.', icon: 'https://placehold.co/100x100/B2F5EA/FFFFFF?text=Ninja' },
-            { id: 'game-31', title: 'Crossword', description: 'Solve the clues to fill the grid.', icon: 'https://placehold.co/100x100/38B2AC/FFFFFF?text=Xword' },
-            { id: 'game-32', title: 'Jigsaw Puzzle', description: 'Put the pieces together.', icon: 'https://placehold.co/100x100/805AD5/FFFFFF?text=Puzzle' },
-            { id: 'game-33', title: 'Bejeweled', description: 'Match three gems to clear them.', icon: 'https://placehold.co/100x100/D53F8C/FFFFFF?text=Jewels' },
-            { id: 'game-34', title: 'Connect 4', description: 'Get four in a row.', icon: 'https://placehold.co/100x100/ECC94B/FFFFFF?text=C4' },
-            { id: 'game-35', title: 'Othello', description: 'Flip your opponent\'s discs.', icon: 'https://placehold.co/100x100/3182CE/FFFFFF?text=Othello' },
-            { id: 'game-36', title: 'Battleship', description: 'Sink your opponent\'s fleet.', icon: 'https://placehold.co/100x100/E53E3E/FFFFFF?text=Battleship' },
-            { id: 'game-37', title: 'Guess the Number', description: 'A simple guessing game.', icon: 'https://placehold.co/100x100/9F7AEA/FFFFFF?text=Guess' },
-            { id: 'game-38', title: 'Mastermind', description: 'Crack the code.', icon: 'https://placehold.co/100x100/6B46C1/FFFFFF?text=Mastermind' },
-            { id: 'game-39', title: 'Rubik\'s Cube', description: 'Solve the famous puzzle.', icon: 'https://placehold.co/100x100/4299E1/FFFFFF?text=Cube' },
-            { id: 'game-40', title: 'Sokoban', description: 'Push crates to their destinations.', icon: 'https://placehold.co/100x100/38A169/FFFFFF?text=Sokoban' },
-            { id: 'game-41', title: 'Lights Out', description: 'Turn off all the lights.', icon: 'https://placehold.co/100x100/F6AD55/FFFFFF?text=Lights' },
-            { id: 'game-42', title: 'Zuma', description: 'Shoot balls to create matches.', icon: 'https://placehold.co/100x100/9F7AEA/FFFFFF?text=Zuma' },
-            { id: 'game-43', title: 'Bubble Popper', description: 'Pop all the bubbles.', icon: 'https://placehold.co/100x100/38B2AC/FFFFFF?text=Pop' },
-            { id: 'game-44', title: 'Cookie Clicker', description: 'Click the cookie to get more cookies.', icon: 'https://placehold.co/100x100/D53F8C/FFFFFF?text=Cookie' },
-            { id: 'game-45', title: 'Endless Runner', description: 'Run forever and avoid obstacles.', icon: 'https://placehold.co/100x100/4A5568/FFFFFF?text=Runner' },
-            { id: 'game-46', title: 'Paper Toss', description: 'Toss a crumpled paper into a trash can.', icon: 'https://placehold.co/100x100/F6E05E/FFFFFF?text=Paper' },
-            { id: 'game-47', title: 'Plinko', description: 'Drop a chip and watch it fall.', icon: 'https://placehold.co/100x100/C53030/FFFFFF?text=Plinko' },
-            { id: 'game-48', title: 'Color Switch', description: 'Tap to switch the color of the ball.', icon: 'https://placehold.co/100x100/63B3ED/FFFFFF?text=Color' },
-            { id: 'game-49', title: 'Piano Tiles', description: 'Tap the black tiles.', icon: 'https://placehold.co/100x100/E3A008/FFFFFF?text=Piano' },
-            { id: 'game-50', title: 'Quiz Game', description: 'Test your knowledge.', icon: 'https://placehold.co/100x100/B83280/FFFFFF?text=Quiz' },
-            { id: 'game-51', title: 'Jumping Cube', description: 'Jump over blocks in this platformer.', icon: 'https://placehold.co/100x100/4299E1/FFFFFF?text=Jump' },
-        ];
+        document.addEventListener('DOMContentLoaded', () => {
+            const chatForm = document.getElementById('chat-form');
+            const userInput = document.getElementById('user-input');
+            const chatHistory = document.getElementById('chat-history');
+            const loadingIndicator = document.getElementById('loading-indicator');
+            const sendButton = document.getElementById('send-button');
+            const manualApiKeyInput = document.getElementById('manual-api-key');
+            const saveKeyButton = document.getElementById('save-key-button');
 
-        const gameListContainer = document.getElementById('game-list');
-        const gameContainer = document.getElementById('game-container');
-        const gameTitleElement = document.getElementById('game-title');
-        const gameContentElement = document.getElementById('game-content');
-        const gameMessageElement = document.getElementById('game-message');
+            let userApiKey = ""; // This will store the manual key
 
-        // Function to render all game cards
-        function renderGameCards() {
-            gameListContainer.innerHTML = ''; // Clear existing cards
-            games.forEach(game => {
-                const card = document.createElement('div');
-                card.className = 'game-card cursor-pointer p-6 bg-gray-700 hover:bg-gray-600 shadow-lg';
-                card.innerHTML = `
-                    <div class="flex flex-col items-center">
-                        <img src="${game.icon}" alt="${game.title} icon" class="w-24 h-24 mb-4 rounded-full border-4 border-purple-500">
-                        <h3 class="text-xl font-bold text-center">${game.title}</h3>
-                        <p class="text-sm text-gray-400 mt-2 text-center">${game.description}</p>
-                    </div>
-                `;
-                card.onclick = () => showGame(game.id);
-                gameListContainer.appendChild(card);
+            // The chat history is maintained here to keep the conversation context
+            let chatHistoryArray = [{
+                role: "user",
+                parts: [{
+                    text: "You are a friendly and knowledgeable chatbot named Pakola AI. Respond to my questions in a helpful and conversational manner. Do not mention that you are an AI or language model."
+                }]
+            }, ];
+
+            // Function to add a new message to the chat history UI
+            const appendMessage = (text, sender) => {
+                const messageContainer = document.createElement('div');
+                messageContainer.className = `flex items-start space-x-3 ${sender === 'user' ? 'justify-end' : ''}`;
+
+                const avatar = document.createElement('img');
+                avatar.className = 'rounded-full flex-shrink-0';
+                avatar.src = sender === 'user' ? 'https://placehold.co/40x40/A5B4FC/3730A3?text=U' : 'https://placehold.co/40x40/6366F1/FFFFFF?text=P';
+                avatar.alt = sender === 'user' ? 'User Avatar' : 'Bot Avatar';
+
+                const messageBubble = document.createElement('div');
+                messageBubble.className = `rounded-lg p-3 max-w-xs md:max-w-md shadow-sm animate-fade-in-up ${
+                    sender === 'user' ? 'bg-indigo-500 text-white' : 'bg-gray-200 text-gray-800'
+                }`;
+                messageBubble.innerHTML = `<p>${text}</p>`;
+
+                if (sender === 'user') {
+                    messageContainer.appendChild(messageBubble);
+                    messageContainer.appendChild(avatar);
+                } else {
+                    messageContainer.appendChild(avatar);
+                    messageContainer.appendChild(messageBubble);
+                }
+
+                chatHistory.appendChild(messageContainer);
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+            };
+
+            // Function to toggle the UI state (e.g., disable input, show loading indicator)
+            const toggleUIState = (isLoading) => {
+                userInput.disabled = isLoading;
+                sendButton.disabled = isLoading;
+                if (isLoading) {
+                    loadingIndicator.classList.remove('hidden');
+                    sendButton.classList.add('opacity-50', 'cursor-not-allowed');
+                } else {
+                    loadingIndicator.classList.add('hidden');
+                    sendButton.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            };
+
+            // Function to make the API call and handle the response
+            const getBotResponse = async (userPrompt) => {
+                const providedApiKey = userApiKey || "";
+
+                // If there's no API key available, show an error and return.
+                if (!providedApiKey) {
+                    appendMessage("Error: No API key found. Please enter one above or ensure the Canvas environment is providing it.", 'bot');
+                    return;
+                }
+
+                // This line constructs the API URL with the key.
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${providedApiKey}`;
+
+                chatHistoryArray.push({
+                    role: "user",
+                    parts: [{
+                        text: userPrompt
+                    }]
+                });
+
+                const payload = {
+                    contents: chatHistoryArray
+                };
+
+                toggleUIState(true); // Disable UI at the start of the request
+
+                try {
+                    let response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    // Check for network errors or bad responses
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        console.error('API call failed:', response.status, response.statusText, errorText);
+                        // A more user-friendly error message
+                        appendMessage(`Error: Unable to connect to the Gemini API. Status: ${response.status}. It's possible the API key is invalid or your network has a problem.`, 'bot');
+                        return;
+                    }
+
+                    const result = await response.json();
+
+                    if (result.candidates && result.candidates.length > 0 &&
+                        result.candidates[0].content && result.candidates[0].content.parts &&
+                        result.candidates[0].content.parts.length > 0) {
+                        const botText = result.candidates[0].content.parts[0].text;
+                        chatHistoryArray.push({
+                            role: "model",
+                            parts: [{
+                                text: botText
+                            }]
+                        });
+                        appendMessage(botText, 'bot');
+                    } else {
+                        console.error('Unexpected API response structure:', result);
+                        appendMessage("Sorry, I couldn't get a response. Please try again.", 'bot');
+                    }
+                } catch (error) {
+                    // Catch network-related errors
+                    console.error('Network or fetch error:', error);
+                    appendMessage("Oops! I'm having a little trouble right now. Please check your network connection and try again.", 'bot');
+                } finally {
+                    toggleUIState(false); // Always re-enable the UI and hide the loading indicator
+                }
+            };
+
+            // Event listener for the Save Key button
+            saveKeyButton.addEventListener('click', () => {
+                const key = manualApiKeyInput.value.trim();
+                if (key) {
+                    userApiKey = key;
+                    appendMessage("API key has been saved. You can now start chatting!", 'bot');
+                } else {
+                    appendMessage("Please enter a valid API key.", 'bot');
+                }
             });
-        }
 
-        // Function to show the selected game
-        function showGame(gameId) {
-            gameListContainer.style.display = 'none';
-            gameContainer.style.display = 'flex';
-            
-            const selectedGame = games.find(g => g.id === gameId);
-            gameTitleElement.textContent = selectedGame.title;
-            gameContentElement.innerHTML = ''; // Clear previous game content
-            gameMessageElement.textContent = ''; // Clear previous message
+            // Event listener for the form submission
+            chatForm.addEventListener('submit', async (event) => {
+                event.preventDefault(); // Prevent page reload
+                const userMessage = userInput.value.trim();
 
-            // Render the specific game based on its ID
-            switch (gameId) {
-                case 'tic-tac-toe':
-                    renderTicTacToe();
-                    break;
-                case 'clicker-game':
-                    renderClickerGame();
-                    break;
-                default:
-                    // Fallback for games not yet implemented
-                    gameContentElement.innerHTML = `
-                        <div class="text-center text-gray-400">
-                            <p class="text-3xl font-bold">Game not implemented yet!</p>
-                            <p class="mt-2 text-xl">Please try one of the other games.</p>
-                        </div>
-                    `;
-                    break;
-            }
-        }
-
-        // Function to return to the game list
-        function showGameList() {
-            gameListContainer.style.display = 'grid';
-            gameContainer.style.display = 'none';
-        }
-
-        // --- Game Logic Functions ---
-        // Tic-Tac-Toe Game Logic
-        let board = ['', '', '', '', '', '', '', '', ''];
-        let currentPlayer = 'X';
-        let isGameActive = true;
-
-        const winningConditions = [
-            [0, 1, 2], [3, 4, 5], [6, 7, 8],
-            [0, 3, 6], [1, 4, 7], [2, 5, 8],
-            [0, 4, 8], [2, 4, 6]
-        ];
-
-        function handleCellClick(clickedCellEvent) {
-            const clickedCell = clickedCellEvent.target;
-            const clickedCellIndex = parseInt(clickedCell.getAttribute('data-index'));
-            
-            if (board[clickedCellIndex] !== '' || !isGameActive) {
-                return;
-            }
-
-            board[clickedCellIndex] = currentPlayer;
-            clickedCell.textContent = currentPlayer;
-
-            handleResultValidation();
-        }
-
-        function handleResultValidation() {
-            let roundWon = false;
-            for (let i = 0; i <= 7; i++) {
-                const winCondition = winningConditions[i];
-                let a = board[winCondition[0]];
-                let b = board[winCondition[1]];
-                let c = board[winCondition[2]];
-                if (a === '' || b === '' || c === '') {
-                    continue;
+                if (userMessage) {
+                    appendMessage(userMessage, 'user');
+                    userInput.value = '';
+                    await getBotResponse(userMessage);
                 }
-                if (a === b && b === c) {
-                    roundWon = true;
-                    break;
-                }
-            }
-
-            if (roundWon) {
-                gameMessageElement.textContent = `Player ${currentPlayer} has won!`;
-                isGameActive = false;
-                return;
-            }
-
-            if (!board.includes('')) {
-                gameMessageElement.textContent = 'Game ended in a draw!';
-                isGameActive = false;
-                return;
-            }
-
-            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
-        }
-
-        function renderTicTacToe() {
-            isGameActive = true;
-            currentPlayer = 'X';
-            board = ['', '', '', '', '', '', '', '', ''];
-            
-            const boardElement = document.createElement('div');
-            boardElement.id = 'tic-tac-toe-board';
-            
-            for (let i = 0; i < 9; i++) {
-                const cell = document.createElement('div');
-                cell.className = 'cell';
-                cell.setAttribute('data-index', i);
-                cell.addEventListener('click', handleCellClick);
-                boardElement.appendChild(cell);
-            }
-            
-            gameContentElement.appendChild(boardElement);
-        }
-
-        // Clicker Game Logic
-        let clickCount = 0;
-        let scoreElement;
-
-        function handleButtonClick() {
-            clickCount++;
-            scoreElement.textContent = `Score: ${clickCount}`;
-        }
-
-        function renderClickerGame() {
-            clickCount = 0;
-
-            const clickerContainer = document.createElement('div');
-            clickerContainer.className = 'flex flex-col items-center space-y-4';
-            
-            const button = document.createElement('button');
-            button.textContent = 'Click Me!';
-            button.className = 'px-8 py-4 text-3xl font-bold bg-green-500 hover:bg-green-600 rounded-full shadow-lg transition-transform transform hover:scale-110';
-            button.addEventListener('click', handleButtonClick);
-            
-            scoreElement = document.createElement('div');
-            scoreElement.textContent = `Score: ${clickCount}`;
-            scoreElement.className = 'text-4xl mt-4';
-
-            clickerContainer.appendChild(button);
-            clickerContainer.appendChild(scoreElement);
-            
-            gameContentElement.appendChild(clickerContainer);
-        }
-
-        // Initial call to render the game cards when the page loads
-        document.addEventListener('DOMContentLoaded', renderGameCards);
+            });
+        });
     </script>
 </body>
-</html>
 
+</html>
